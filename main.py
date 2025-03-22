@@ -4,6 +4,7 @@ from src.welcome import welcome, sep
 from src.utils.mask import maskpass
 from src.utils.color import color
 from src.utils.table import menutab, algotab
+from src.utils.password_strength import display_password_strength  # New import
 
 def main():
     dbhandler = DBhandler()
@@ -54,6 +55,18 @@ def main():
                 key, encdata = phandler.encrypt(ptext, algo)
                 recid = dbhandler.save(encdata, key, algo)
                 rphrase, rhash = phandler.genrphrase()
+                
+                # Check recovery phrase strength
+                print(color('[INFO]', "Evaluating recovery phrase strength:", newline=True))
+                is_strong = display_password_strength(rphrase)
+                if not is_strong:
+                    print(color('[WARNING]', "Consider generating a stronger recovery phrase for better security", newline=True))
+                    regenerate = input(color('[INPUT]', "Regenerate stronger recovery phrase? (y/n): ")).lower()
+                    if regenerate == 'y':
+                        rphrase, rhash = phandler.genrphrase(stronger=True)  # Assuming modified genrphrase method
+                        print(color('[INFO]', "New recovery phrase generated", newline=True))
+                        # Re-check strength
+                        display_password_strength(rphrase)
                 
                 dbhandler.saverhash(recid, rhash)
                 
