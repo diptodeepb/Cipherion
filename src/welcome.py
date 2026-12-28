@@ -1,26 +1,19 @@
-import pyfiglet
 import shutil
-from colorama import init, Fore
+import pyfiglet
+from colorama import Fore
+from src.utils.color import bar
 
-init(autoreset=True)
+width = shutil.get_terminal_size(fallback=(80, 24)).columns
+sep = bar(width)
 
-width = shutil.get_terminal_size().columns
-sep = "-" * width
 
-def welcome():
-    welcmsg = pyfiglet.figlet_format(" ".join("CIPHERION"))
-    lines = welcmsg.splitlines()
-    maxlen = max(len(line) for line in lines)
-    pd = (width - maxlen) // 2
-    art = "\n".join([line.rjust(len(line) + pd) for line in lines])
-    
-    text = "Welcome to Cipherion!".center(width)
-    desc = "A robust tool for encrypting and securely storing sensitive information.".center(width)
-    cred = "Developed by @zapdev360\n".center(width)
-    
+def welcome() -> None:
+    lines = pyfiglet.figlet_format(" ".join("CIPHERION")).splitlines()
+    pad = max(0, (width - max(len(l) for l in lines)) // 2)
+    art = "\n".join(l.rjust(len(l) + pad) for l in lines)
     print("\n" + Fore.LIGHTBLUE_EX + art)
     print(sep)
-    print(text)
-    print(desc)
+    print("Welcome to Cipherion!".center(width))
+    print("A robust tool for encrypting and securely storing sensitive information.".center(width))
     print(sep)
-    print(cred)
+    print("Developed by @diptodeepb".center(width))

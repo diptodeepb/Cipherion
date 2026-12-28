@@ -27,8 +27,8 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 1. **Fork the repository**: Click the "Fork" button at the top right of the repository page to create your copy.
 2. **Clone your Fork**:
 ```bash
-git clone https://github.com/your-username/cipherion.git
-cd cipherion
+git clone https://github.com/your-username/Cipherion.git
+cd Cipherion
 ```
 3. **Create a new branch**:
 ```bash

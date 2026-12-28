@@ -13,68 +13,139 @@ The name "Cipherion" is associated exclusively with this project. Unauthorized u
   - [Project setup](#project-setup)
   - [Launching the application](#launching-the-application)
 - [How it works ❓](#how-it-works-)
+- [Security Notes 🔒](#security-notes-)
 - [Contributing 🤝](#contributing-)
 - [Disclaimer ⚠️](#disclaimer-️)
 - [License ℹ️](#license-ℹ️)
 
 ## Overview 🔍
-**Cipherion** is a robust tool for encrypting and securely storing sensitive information supporting multiple algorithms such as [AES](https://www.nist.gov/publications/advanced-encryption-standard-aes), [ChaCha20Poly1305](https://datatracker.ietf.org/doc/rfc8439/), [Blowfish](https://www.schneier.com/academic/blowfish/) and [TripleDES (3DES)](https://csrc.nist.gov/pubs/sp/800/67/r2/final). With its intuitive command-line interface and seamless [MySQL](https://dev.mysql.com/downloads/mysql) integration, this tool allows you to manage your data efficiently and securely.
+**Cipherion** is a robust command-line tool for encrypting and securely storing sensitive information supporting authenticated encryption algorithms such as [AES](https://www.nist.gov/publications/advanced-encryption-standard-aes) (AES-256-GCM) and [ChaCha20Poly1305](https://datatracker.ietf.org/doc/rfc8439/). With its intuitive command-line interface and local [SQLite](https://www.sqlite.org/) vault storage, this tool lets you manage your encrypted data efficiently and securely.
 
 ## Features ✨
-- **Multiple Encryption Algorithms**: Choose from [AES](https://www.nist.gov/publications/advanced-encryption-standard-aes), [ChaCha20Poly1305](https://datatracker.ietf.org/doc/rfc8439/), [Blowfish](https://www.schneier.com/academic/blowfish/) or [TripleDES (3DES)](https://csrc.nist.gov/pubs/sp/800/67/r2/final) for flexible encryption options, depending on your security needs.
-- **MySQL Integration**: Connect to a [MySQL](https://dev.mysql.com/downloads/mysql) database to store all related encrypted data.
-- **Recovery Phrase**: An unique recovery phrase is generated with every encryption, ensuring data security.
-- **Automatic Key Rotation**: Supports automatic key rotation for the corresponding decrypted record, ensuring encryption keys are updated whilst maintaining data security.
-- **Secure Password Masking**: Database password is securely masked during input, protecting sensitive login credentials.
-- **User-friendly Command-Line Interface**: Detailed and intuitive prompts, along with informative tables guide you through seamless encryption and decryption.
+- **Authenticated Encryption**: Choose between [AES](https://www.nist.gov/publications/advanced-encryption-standard-aes) (AES-256-GCM) and [ChaCha20Poly1305](https://datatracker.ietf.org/doc/rfc8439/), with associated authenticated data (AAD) binding each ciphertext to its algorithm.
+- **Wrapped Keys**: Data keys are never stored in plaintext. Each key is wrapped with AES-256-GCM using a key derived from the recovery phrase via `Scrypt` and a random per-record salt.
+- **Recovery Phrase**: Generates a unique 12-word BIP-39 recovery phrase with every encryption. Only a domain-separated SHA-256 lookup hash is stored in the vault.
+- **Automatic Key Rotation**: Re-encrypts the corresponding record with a fresh key, nonce, and salt every time it is decrypted.
+- **Multi-Vault SQLite Storage**: Create, open, browse, switch, and delete isolated `.db` vaults stored via Python's built-in `sqlite3` with foreign keys, WAL mode, `secure_delete = ON`, and strict file permissions (`0700`/`0600` on Linux and macOS).
+- **Safe Destructive Actions**: Deleting a record, a vault, or all data requires an exact, case-sensitive confirmation with no extra whitespace.
+- **Secure Input Masking & Clean Cancel**: Secret text and recovery phrases are masked during input. Press `Esc` in hidden prompts or `Ctrl+C` during any operation to cancel and return to the menu.
+- **User-Friendly Command-Line Interface**: Clean tables, bold colored status tags, consistent spacing, and a cross-OS `start.py` launcher.
 
 ## Installation ⚙️
 ### Requirements
-- Download [Python](https://www.python.org/downloads/).
-- Download [MySQL Community Server](https://dev.mysql.com/downloads/mysql).
-- Download [Visual Studio Code](https://code.visualstudio.com/download) or any text editor/IDE.
+- Download [Python](https://www.python.org/downloads/) 3.12 or newer (tested up to Python 3.15).
+- Download [Visual Studio Code](https://code.visualstudio.com/download) or any text editor/IDE (optional).
+
 ### Compatibility
-- The application is compatible with [Python](https://www.python.org/downloads/) version 3.x and works on any OS that supports it (Windows, macOS, Linux).
-- [MySQL Community Server](https://dev.mysql.com/downloads/mysql) version 8.x or higher is recommended for optimal performance and compatibility.
+- Compatible with [Python](https://www.python.org/downloads/) 3.12+ and works across **Linux**, **macOS**, and **Windows**.
+
+### Project Structure
+```text
+Cipherion/
+├── docs/
+│   ├── CODE_OF_CONDUCT.md
+│   └── CONTRIBUTING.md
+├── src/
+│   ├── db.py
+│   ├── process.py
+│   ├── welcome.py
+│   └── utils/
+│       ├── color.py
+│       ├── mask.py
+│       └── table.py
+├── LICENSE
+├── main.py
+├── README.md
+├── requirements.txt
+└── start.py
+```
 
 ## Usage ✅
 ### Project setup
 1. Click `Star` to support development.
-2. **Clone the repository**:
-    1. Click the `Code` button.
-    2. From the drop-down that appears, click `Download ZIP` to download the entire repository as a ZIP folder.
+2. **Clone the repository** (or download it as a ZIP from the `Code` button):
+   ```bash
+   git clone https://github.com/diptodeepb/Cipherion.git
+   cd Cipherion
+   ```
+3. **Quick start with `start.py` (recommended)**:
+   - `start.py` checks your Python version and project files, creates or validates `.venv` (including `sqlite3` and `pip`), installs or verifies `requirements.txt` (running `pip check` after installs), and compile-checks `main.py` and `src/` before launching.
+   - **Linux / macOS**:
+     ```bash
+     python3 start.py
+     ```
+   - **Windows**:
+     ```powershell
+     py start.py
+     ```
+   - Useful flags:
+     ```bash
+     python3 start.py --check       # Run checks only without starting the app
+     python3 start.py --reinstall   # Force reinstall of requirements.txt
+     ```
+   - Set `NO_COLOR=1` to disable colored terminal output.
 
-3. Extract the files to a new folder and open it with [Visual Studio Code](https://code.visualstudio.com/download) or any text editor/IDE of your choice.
-
-4. **Install required packages**: Run the command to get all dependencies:
-    ```bash
-    pip install -r requirements.txt
-    ```
+4. **Manual setup (optional)**:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate      # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
 ### Launching the application
-To run the application, execute the following command in your terminal:
+If you used manual setup, run:
 ```bash
 python main.py
 ```
 
+On first launch, you are asked to create a vault (defaults to `cipherion` if you press Enter). On later launches, you can **Open Vault**, **Create Vault**, or **Exit**.
+
+From the main menu:
+1. **Encrypt Data**: Enter your secret (hidden), choose `AES` or `ChaCha20Poly1305`, and save the 12-word recovery phrase shown once.
+2. **Decrypt Data**: Enter your recovery phrase (hidden) to reveal the secret and automatically rotate the record's key and salt.
+3. **Browse Data**: View **Records** (`ID`, `Algorithm`, truncated `Ciphertext`) or **Vaults** (name, record count, size, active status).
+4. **Delete Data**:
+   - **Delete Record**: Confirm by typing exact `DELETE <id>`.
+   - **Delete Vault**: Confirm by typing the exact vault name.
+   - **Delete All Data**: Confirm by typing exact `DELETE ALL`.
+5. **Switch Vault**: Switch to an existing vault. Entering a name that does not exist will not create one.
+6. **Create Vault**: Create and open a new vault. Fails if the vault name already exists.
+7. **Exit**: Close the active vault and quit.
+
+The algorithm, browse, and delete submenus each include `0` (`Back`) to return to the main menu. Pressing `Ctrl+C` inside an action cancels only that action; pressing `Ctrl+C` on the main menu exits cleanly.
+
+### Storage Locations
+Vault files (`<name>.db`) are stored outside the repository in your OS user data folder:
+- **Linux**: `~/.local/share/cipherion/` (or `$XDG_DATA_HOME/cipherion/`)
+- **macOS**: `~/Library/Application Support/cipherion/`
+- **Windows**: `%APPDATA%\cipherion\`
+
+Override the directory with `CIPHERION_DIR`:
+```bash
+CIPHERION_DIR=/path/to/vaults python3 start.py
+```
+
+Vault names may only contain ASCII letters, digits, and underscores (1 to 64 characters).
+
 ## How it works ❓
-1. **Connecting to MySQL**:
-    - Upon launching the application, you are prompted to enter your [MySQL](https://dev.mysql.com/downloads/mysql) root password and specify the database name. The application checks whether the database exists and creates one if it doesn’t, ensuring a seamless setup for secure data storage.
+1. **Opening a vault**: Creates or opens a local SQLite database with foreign keys, WAL mode, and `secure_delete` enabled. New vault files are created atomically with `0600` permissions on Linux and macOS.
+2. **Encrypting data**: Generates a random 256-bit data key and 12-byte nonce, encrypts the UTF-8 plaintext with AES-256-GCM or ChaCha20Poly1305 (using the algorithm name as AAD), and generates a 12-word BIP-39 recovery phrase.
+3. **Wrapping and storing**: Generates a random 16-byte salt, derives a 256-bit key-encryption key using `Scrypt` (`n=2^15, r=8, p=1`), wraps the data key with AES-256-GCM (AAD: `wrap:<algo>`), and saves the ciphertext, wrapped key, salt, algorithm, and domain-separated SHA-256 phrase hash in one SQLite transaction.
+4. **Decrypting and rotating**: Normalizes and validates the BIP-39 phrase, looks up the phrase hash in SQLite (double-checked with `hmac.compare_digest`), derives the wrapping key, unwraps the data key, decrypts the record, and writes back a freshly encrypted ciphertext with a new data key, nonce, and salt.
 
-2. **Encrypting data**:
-    - To encrypt your data, simply input the text you want to secure. You’ll then be prompted to choose an encryption algorithm ([AES](https://www.nist.gov/publications/advanced-encryption-standard-aes), [ChaCha20Poly1305](https://datatracker.ietf.org/doc/rfc8439/), [Blowfish](https://www.schneier.com/academic/blowfish/) or [TripleDES (3DES)](https://csrc.nist.gov/pubs/sp/800/67/r2/final)). The application generates an unique recovery phrase, encrypted text, encryption key and a nonce/initialization vector (depending on the chosen algorithm) and thereby encrypts your data.
-
-3. **Storing encrypted data**:
-    - The application stores the encrypted text, encryption key, hashed recovery phrase and corresponding algorithm in the database. Each encrypted record is linked to a unique ID, making it easy to retrieve and manage.
-
-4. **Decrypting data**:
-    - To decrypt your data, you need to enter the corresponding recovery phrase. The application hashes the recovery phrase input, and matches it against stored hashed recovery phrase(s). If valid, it retrieves the corresponding record id, encrypted text and key from the database and decrypts the data, revealing the original message. Additionally, the application supports automatic key rotation, ensuring re-encryption of corresponding data record with new encrypted data and encryption key.
+## Security Notes 🔒
+- Losing a record's 12-word recovery phrase means that record cannot be decrypted.
+- Browse views only show metadata and a short ciphertext prefix, never plaintext secrets, keys, or hashes.
+- `PRAGMA secure_delete = ON` zeroes overwritten and deleted pages inside SQLite database files, though WAL frames, filesystem wear leveling, and backups can still retain older copies until checkpointed or overwritten.
+- Non-printable and terminal control characters are sanitized before printing stored values.
+- Delete confirmations use constant-time exact byte matching (`hmac.compare_digest`) with no whitespace trimming or case folding.
+- On Windows, restrict access to `%APPDATA%\cipherion` with your user account settings if the machine is shared.
 
 ## Contributing 🤝
-We welcome contributions to enhance **Cipherion**! For detailed instructions on how to contribute, please refer to [CONTRIBUTING.md](docs/CONTRIBUTING.md) and follow [CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md). These documents include the contributing guidelines and the code of conduct to be followed.
+We welcome contributions to enhance **Cipherion**! For detailed instructions on how to contribute, please refer to [CONTRIBUTING.md](docs/CONTRIBUTING.md) and follow [CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md).
 
 ## Disclaimer ⚠️
-**Cipherion** is intended for educational purposes and personal use only. While this application implements encryption techniques, it does not guarantee complete security against data breaches or cyber threats. Users are responsible for the security of their data and should consider additional protective measures as necessary. Use this tool at your own risk.
+**Cipherion** is intended for educational purposes and personal use only. While this application implements modern authenticated encryption and key wrapping, it does not guarantee complete security against compromised hosts or breaches. Use this tool at your own risk.
 
 ## License ℹ️
-Released under the terms of [Apache License 2.0](LICENSE).
+Released under the terms of [Apache License 2.0](LICENSE). Copyright 2024-2026 Diptodeep Biswas.
