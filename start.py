@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 VENV = ROOT / ".venv"
 REQS = ROOT / "requirements.txt"
 MAIN = ROOT / "main.py"
-SRC = ROOT / "src"
+SRC = ROOT / "src" / "cipherion_cli"
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -68,7 +68,7 @@ def haspip(py: Path) -> bool:
 def checkroot() -> None:
     if sys.version_info < (3, 12):
         raise RuntimeError(f"Python 3.12+ required (found {sys.version_info.major}.{sys.version_info.minor}).")
-    for p, label in ((MAIN, "main.py"), (SRC, "src directory"), (REQS, "requirements.txt")):
+    for p, label in ((MAIN, "main.py"), (SRC, "src/cipherion_cli directory"), (REQS, "requirements.txt")):
         if not p.exists():
             raise RuntimeError(f"Missing {label} in project root.")
 
@@ -165,7 +165,7 @@ def checkfiles(py: Path) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Setup and launch Cipherion.")
+    ap = argparse.ArgumentParser(description="Setup and launch cipherion-cli.")
     ap.add_argument("--check", action="store_true", help="Run checks only without starting the app")
     ap.add_argument("--reinstall", action="store_true", help="Force reinstall of requirements.txt")
     args = ap.parse_args()

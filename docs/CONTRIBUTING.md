@@ -1,6 +1,6 @@
-# Contributing to Cipherion 🤝
+# Contributing to cipherion-cli 🤝
 
-Thank you for considering contributing to **Cipherion**! Your contributions help us improve and enhance the application. Please follow the guidelines below to ensure a smooth collaboration.
+Thank you for considering contributing to **cipherion-cli**! Your contributions help us improve and enhance the application. Please follow the guidelines below to ensure a smooth collaboration.
 
 ## Table of Contents
 - [How to Contribute](#how-to-contribute)
@@ -27,8 +27,8 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 1. **Fork the repository**: Click the "Fork" button at the top right of the repository page to create your copy.
 2. **Clone your Fork**:
 ```bash
-git clone https://github.com/your-username/Cipherion.git
-cd Cipherion
+git clone https://github.com/your-username/cipherion-cli.git
+cd cipherion-cli
 ```
 3. **Create a new branch**:
 ```bash

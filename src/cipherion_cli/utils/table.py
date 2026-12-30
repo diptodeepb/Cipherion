@@ -1,6 +1,6 @@
 from typing import Optional
 from prettytable import PrettyTable, TableStyle
-from src.utils.color import utf8
+from cipherion_cli.utils.color import utf8
 
 
 def show(cols: list[str], rows: list[list], aligns: Optional[list[str]] = None) -> None:
