@@ -29,6 +29,7 @@ def test_module_version_and_help() -> None:
         [sys.executable, "-m", "cipherion_cli", "--version"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     )
     assert f"cipherion-cli {__version__}" in ver.stdout
@@ -37,6 +38,7 @@ def test_module_version_and_help() -> None:
         [sys.executable, "-m", "cipherion_cli", "--help"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     )
     assert "usage: cipherion-cli" in hlp.stdout
@@ -47,6 +49,7 @@ def test_root_main_wrapper_version() -> None:
         [sys.executable, str(ROOT / "main.py"), "--version"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=True,
     )
     assert f"cipherion-cli {__version__}" in res.stdout
@@ -62,6 +65,7 @@ def test_e2e_interactive_encrypt_decrypt_rotate_browse_delete(tmp_path: Path) ->
         input=f"\n1\n{secret}\n1\n3\n1\n3\n2\n7\n",
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env=_env(vault_dir),
         check=True,
     )
@@ -91,6 +95,7 @@ def test_e2e_interactive_encrypt_decrypt_rotate_browse_delete(tmp_path: Path) ->
         ),
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env=_env(vault_dir),
         check=True,
     )
