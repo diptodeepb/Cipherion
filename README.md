@@ -1,7 +1,7 @@
-# Cipherion
+# cipherion-cli
 
 ## Notice ❗
-The name "Cipherion" is associated exclusively with this project. Unauthorized use or replication of the name "Cipherion" for similar purposes is discouraged. If you wish to use the name or reference this project, please contact the author for permission.
+The name "cipherion-cli" is associated exclusively with this project. Unauthorized use or replication of the name "cipherion-cli" for similar purposes is discouraged. If you wish to use the name or reference this project, please contact the author for permission.
 
 ## Table of Contents 📌
 - [Overview 🔍](#overview-)
@@ -10,7 +10,8 @@ The name "Cipherion" is associated exclusively with this project. Unauthorized u
   - [Requirements](#requirements)
   - [Compatibility](#compatibility)
 - [Usage ✅](#usage-)
-  - [Project setup](#project-setup)
+  - [Install from PyPI (recommended)](#install-from-pypi-recommended)
+  - [Project setup (from source)](#project-setup-from-source)
   - [Launching the application](#launching-the-application)
 - [How it works ❓](#how-it-works-)
 - [Security Notes 🔒](#security-notes-)
@@ -19,7 +20,7 @@ The name "Cipherion" is associated exclusively with this project. Unauthorized u
 - [License ℹ️](#license-ℹ️)
 
 ## Overview 🔍
-**Cipherion** is a robust command-line tool for encrypting and securely storing sensitive information supporting authenticated encryption algorithms such as [AES](https://www.nist.gov/publications/advanced-encryption-standard-aes) (AES-256-GCM) and [ChaCha20Poly1305](https://datatracker.ietf.org/doc/rfc8439/). With its intuitive command-line interface and local [SQLite](https://www.sqlite.org/) vault storage, this tool lets you manage your encrypted data efficiently and securely.
+**cipherion-cli**: A robust CLI tool for encrypting and securely storing sensitive information using [AES-256-GCM](https://www.nist.gov/publications/advanced-encryption-standard-aes) and [ChaCha20-Poly1305](https://datatracker.ietf.org/doc/rfc8439/) with local [SQLite](https://www.sqlite.org/) storage.
 
 ## Features ✨
 - **Authenticated Encryption**: Choose between [AES](https://www.nist.gov/publications/advanced-encryption-standard-aes) (AES-256-GCM) and [ChaCha20Poly1305](https://datatracker.ietf.org/doc/rfc8439/), with associated authenticated data (AAD) binding each ciphertext to its algorithm.
@@ -41,35 +42,57 @@ The name "Cipherion" is associated exclusively with this project. Unauthorized u
 
 ### Project Structure
 ```text
-Cipherion/
+cipherion-cli/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── publish.yml
 ├── docs/
 │   ├── CODE_OF_CONDUCT.md
 │   └── CONTRIBUTING.md
 ├── src/
-│   ├── db.py
-│   ├── process.py
-│   ├── welcome.py
-│   └── utils/
-│       ├── color.py
-│       ├── mask.py
-│       └── table.py
+│   └── cipherion_cli/
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── cli.py
+│       ├── db.py
+│       ├── process.py
+│       ├── welcome.py
+│       └── utils/
+│           ├── __init__.py
+│           ├── color.py
+│           ├── mask.py
+│           └── table.py
+├── tests/
 ├── LICENSE
 ├── main.py
+├── pyproject.toml
 ├── README.md
 ├── requirements.txt
 └── start.py
 ```
 
 ## Usage ✅
-### Project setup
+### Install from PyPI (recommended)
+```bash
+pip install cipherion-cli
+```
+Or install in an isolated environment with [pipx](https://pipx.pypa.io/) or [uv](https://docs.astral.sh/uv/):
+```bash
+pipx install cipherion-cli
+# or
+uv tool install cipherion-cli
+```
+
+### Project setup (from source)
 1. Click `Star` to support development.
 2. **Clone the repository** (or download it as a ZIP from the `Code` button):
    ```bash
-   git clone https://github.com/diptodeepb/Cipherion.git
-   cd Cipherion
+   git clone https://github.com/diptodeepb/cipherion-cli.git
+   cd cipherion-cli
    ```
-3. **Quick start with `start.py` (recommended)**:
-   - `start.py` checks your Python version and project files, creates or validates `.venv` (including `sqlite3` and `pip`), installs or verifies `requirements.txt` (running `pip check` after installs), and compile-checks `main.py` and `src/` before launching.
+3. **Quick start with `start.py` (recommended for source checkout)**:
+   - `start.py` checks your Python version and project files, creates or validates `.venv` (including `sqlite3` and `pip`), installs or verifies `requirements.txt` (running `pip check` after installs), and compile-checks `main.py` and `src/cipherion_cli/` before launching.
    - **Linux / macOS**:
      ```bash
      python3 start.py
@@ -85,20 +108,30 @@ Cipherion/
      ```
    - Set `NO_COLOR=1` to disable colored terminal output.
 
-4. **Manual setup (optional)**:
+4. **Manual editable install (optional)**:
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate      # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
+   pip install -e ".[dev]"
    ```
 
 ### Launching the application
-If you used manual setup, run:
+If installed from PyPI or via editable install, run:
 ```bash
+cipherion-cli
+```
+You can also run it as a module or from the repository wrapper:
+```bash
+python -m cipherion_cli
 python main.py
 ```
+Helpful flags:
+```bash
+cipherion-cli --help
+cipherion-cli --version
+```
 
-On first launch, you are asked to create a vault (defaults to `cipherion` if you press Enter). On later launches, you can **Open Vault**, **Create Vault**, or **Exit**.
+On first launch, you are asked to create a vault (defaults to `cipherion_cli` if you press Enter). On later launches, you can **Open Vault**, **Create Vault**, or **Exit**.
 
 From the main menu:
 1. **Encrypt Data**: Enter your secret (hidden), choose `AES` or `ChaCha20Poly1305`, and save the 12-word recovery phrase shown once.
@@ -116,13 +149,13 @@ The algorithm, browse, and delete submenus each include `0` (`Back`) to return t
 
 ### Storage Locations
 Vault files (`<name>.db`) are stored outside the repository in your OS user data folder:
-- **Linux**: `~/.local/share/cipherion/` (or `$XDG_DATA_HOME/cipherion/`)
-- **macOS**: `~/Library/Application Support/cipherion/`
-- **Windows**: `%APPDATA%\cipherion\`
+- **Linux**: `~/.local/share/cipherion-cli/` (or `$XDG_DATA_HOME/cipherion-cli/`)
+- **macOS**: `~/Library/Application Support/cipherion-cli/`
+- **Windows**: `%APPDATA%\cipherion-cli\`
 
-Override the directory with `CIPHERION_DIR`:
+Override the directory with `CIPHERION_CLI_DIR`:
 ```bash
-CIPHERION_DIR=/path/to/vaults python3 start.py
+CIPHERION_CLI_DIR=/path/to/vaults cipherion-cli
 ```
 
 Vault names may only contain ASCII letters, digits, and underscores (1 to 64 characters).
@@ -139,13 +172,13 @@ Vault names may only contain ASCII letters, digits, and underscores (1 to 64 cha
 - `PRAGMA secure_delete = ON` zeroes overwritten and deleted pages inside SQLite database files, though WAL frames, filesystem wear leveling, and backups can still retain older copies until checkpointed or overwritten.
 - Non-printable and terminal control characters are sanitized before printing stored values.
 - Delete confirmations use constant-time exact byte matching (`hmac.compare_digest`) with no whitespace trimming or case folding.
-- On Windows, restrict access to `%APPDATA%\cipherion` with your user account settings if the machine is shared.
+- On Windows, restrict access to `%APPDATA%\cipherion-cli` with your user account settings if the machine is shared.
 
 ## Contributing 🤝
-We welcome contributions to enhance **Cipherion**! For detailed instructions on how to contribute, please refer to [CONTRIBUTING.md](docs/CONTRIBUTING.md) and follow [CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md).
+We welcome contributions to enhance **cipherion-cli**! For detailed instructions on how to contribute, please refer to [CONTRIBUTING.md](https://github.com/diptodeepb/cipherion-cli/blob/main/docs/CONTRIBUTING.md) and follow [CODE_OF_CONDUCT.md](https://github.com/diptodeepb/cipherion-cli/blob/main/docs/CODE_OF_CONDUCT.md).
 
 ## Disclaimer ⚠️
-**Cipherion** is intended for educational purposes and personal use only. While this application implements modern authenticated encryption and key wrapping, it does not guarantee complete security against compromised hosts or breaches. Use this tool at your own risk.
+**cipherion-cli** is intended for educational purposes and personal use only. While this application implements modern authenticated encryption and key wrapping, it does not guarantee complete security against compromised hosts or breaches. Use this tool at your own risk.
 
 ## License ℹ️
-Released under the terms of [Apache License 2.0](LICENSE). Copyright 2024-2026 Diptodeep Biswas.
+Released under the terms of [Apache License 2.0](https://github.com/diptodeepb/cipherion-cli/blob/main/LICENSE). Copyright 2024-2026 Diptodeep Biswas.

@@ -4,7 +4,7 @@ import secrets
 import mnemonic
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
-from src.utils.color import color
+from cipherion_cli.utils.color import color
 
 AEAD = ('AES', 'ChaCha20Poly1305')
 SALT_LEN, NONCE_LEN, TAG_LEN = 16, 12, 16
@@ -25,7 +25,7 @@ class ProcessHandler:
         return word, self.hashphrase(word)
 
     def hashphrase(self, word: str) -> bytes:
-        return hashlib.sha256(b"cipherion:v2:" + self.norm(word).encode("utf-8")).digest()
+        return hashlib.sha256(b"cipherion-cli:" + self.norm(word).encode("utf-8")).digest()
 
     def _kek(self, word: str, salt: bytes) -> bytes:
         return Scrypt(salt=salt, length=32, n=2**15, r=8, p=1).derive(self.norm(word).encode("utf-8"))

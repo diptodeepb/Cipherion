@@ -5,13 +5,13 @@ import sqlite3
 import sys
 from pathlib import Path
 from typing import Optional
-from src.utils.color import color
+from cipherion_cli.utils.color import color
 
 NAME_RE = re.compile(r"^[A-Za-z0-9_]{1,64}$")
 
 
 def dbdir() -> Path:
-    env = os.getenv("CIPHERION_DIR")
+    env = os.getenv("CIPHERION_CLI_DIR")
     if env:
         return Path(env).expanduser()
     if os.name == "nt":
@@ -20,7 +20,7 @@ def dbdir() -> Path:
         base = Path.home() / "Library" / "Application Support"
     else:
         base = Path(os.getenv("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return base / "cipherion"
+    return base / "cipherion-cli"
 
 
 def safe(text: str) -> str:
@@ -46,7 +46,7 @@ class DBhandler:
         path = (dirp / f"{name}.db").resolve()
         return (dirp, path) if path.parent == dirp else None
 
-    def connect(self, name: str = "cipherion", create: bool = True, must_new: bool = False) -> bool:
+    def connect(self, name: str = "cipherion_cli", create: bool = True, must_new: bool = False) -> bool:
         vp = self._vpath(name)
         if not vp:
             print(color('[FAIL]', "Invalid vault name. Use letters, numbers, and underscores only (1-64 chars).", newline=True))
